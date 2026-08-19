@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Genius Educational Institute — School ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* ===================== DESIGN TOKENS ===================== */
+:root{
+  --ink:#122A20;
+  --green-950:#081F17;
+  --green-900:#0E3B2B;
+  --green-800:#134A37;
+  --green-700:#1B5C42;
+  --green-600:#227354;
+  --green-500:#2C8C68;
+  --green-100:#E4EFE8;
+  --gold:#C9A667;
+  --gold-dark:#A9843F;
+  --gold-soft:#F1E6CC;
+  --cream:#F7F5EF;
+  --paper:#FBFAF7;
+  --gray-100:#EFEFEA;
+  --gray-200:#E4E3DC;
+  --gray-300:#D3D2C8;
+  --gray-500:#8B9088;
+  --gray-600:#6B7169;
+  --gray-700:#4B504A;
+  --white:#FFFFFF;
+  --red:#B3453B;
+  --red-soft:#F7E4E2;
+  --amber:#B0812A;
+  --amber-soft:#F6EAD2;
+  --blue:#2E6FA8;
+  --blue-soft:#E1EBF3;
+  --green-ok:#2C8C68;
+  --green-ok-soft:#E1EFE7;
+  --radius-sm:6px;
+  --radius-md:10px;
+  --radius-lg:16px;
+  --radius-xl:22px;
+  --shadow-sm:0 1px 2px rgba(18,42,32,.06),0 1px 1px rgba(18,42,32,.04);
+  --shadow-md:0 6px 20px rgba(18,42,32,.08);
+  --shadow-lg:0 20px 50px rgba(18,42,32,.14);
+  --font-display:'Fraunces',serif;
+  --font-body:'Inter',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+  --sidebar-w:264px;
+}
+[data-theme="dark"]{
+  --ink:#EAF1EC;
+  --cream:#0B1712;
+  --paper:#0F1E17;
+  --white:#12241C;
+  --gray-100:#16281F;
+  --gray-200:#1C3226;
+  --gray-300:#28402F;
+  --gray-500:#84948B;
+  --gray-600:#9FB0A6;
+  --gray-700:#C4D2C9;
+  --green-100:#12291F;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3);
+  --shadow-md:0 6px 20px rgba(0,0,0,.35);
+  --shadow-lg:0 20px 50px rgba(0,0,0,.5);
+}
+*,*::before,*::after{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  background:var(--cream);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  transition:background .25s ease,color .25s ease;
+}
+img{max-width:100%;display:block;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;}
+h1,h2,h3,h4{font-family:var(--font-display);margin:0;font-weight:600;letter-spacing:-.01em;}
+p{margin:0;}
+ul{margin:0;padding:0;list-style:none;}
+.hidden{display:none !important;}
+.mono{font-family:var(--font-mono);}
+::selection{background:var(--gold-soft);color:var(--green-950);}
+:focus-visible{outline:2px solid var(--gold-dark);outline-offset:2px;}
+.container{max-width:1240px;margin:0 auto;padding:0 32px;}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--green-700);
+}
+[data-theme="dark"] .eyebrow{color:var(--gold);}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold);}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 24px;border-radius:999px;font-weight:600;font-size:14.5px;
+  border:1px solid transparent;transition:all .18s ease;white-space:nowrap;
+}
+.btn-primary{background:var(--green-900);color:var(--white);}
+.btn-primary:hover{background:var(--green-800);transform:translateY(-1px);box-shadow:var(--shadow-md);}
+.btn-gold{background:var(--gold);color:var(--green-950);}
+.btn-gold:hover{background:var(--gold-dark);transform:translateY(-1px);box-shadow:var(--shadow-md);}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--gray-300);}
+.btn-ghost:hover{border-color:var(--green-700);color:var(--green-700);}
+.btn-outline-light{background:transparent;color:var(--white);border-color:rgba(255,255,255,.4);}
+.btn-outline-light:hover{background:rgba(255,255,255,.12);}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:8px;}
+.btn-icon{width:38px;height:38px;padding:0;border-radius:10px;background:var(--white);border:1px solid var(--gray-200);display:inline-flex;align-items:center;justify-content:center;}
+.btn-icon:hover{border-color:var(--green-600);}
+.btn-block{width:100%;}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;}
+.badge-green{background:var(--green-ok-soft);color:var(--green-700);}
+.badge-amber{background:var(--amber-soft);color:var(--amber);}
+.badge-red{background:var(--red-soft);color:var(--red);}
+.badge-blue{background:var(--blue-soft);color:var(--blue);}
+.badge-gray{background:var(--gray-100);color:var(--gray-700);}
+.card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);}
+.section{padding:96px 0;}
+.section-head{max-width:640px;margin-bottom:48px;}
+.section-head h2{font-size:clamp(28px,3.4vw,42px);margin-top:14px;line-height:1.15;}
+.section-head p{margin-top:14px;color:var(--gray-700);font-size:16.5px;line-height:1.6;}
+
+/* ===================== PUBLIC SITE ===================== */
+#public-site{background:var(--cream);}
+.pub-nav{position:sticky;top:0;z-index:50;background:rgba(247,245,239,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--gray-200);}
+[data-theme="dark"] .pub-nav{background:rgba(11,23,18,.86);}
+.pub-nav-inner{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;max-width:1240px;margin:0 auto;}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand-mark{width:42px;height:42px;border-radius:11px;background:linear-gradient(155deg,var(--green-700),var(--green-950));display:flex;align-items:center;justify-content:center;color:var(--gold-soft);font-family:var(--font-display);font-weight:700;font-size:15px;flex-shrink:0;}
+.brand-text{line-height:1.2;}
+.brand-text b{display:block;font-family:var(--font-display);font-size:15.5px;font-weight:600;}
+.brand-text span{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-600);}
+.pub-links{display:flex;align-items:center;gap:30px;}
+.pub-links a{font-size:14px;font-weight:500;color:var(--gray-700);transition:color .15s;}
+.pub-links a:hover{color:var(--green-700);}
+.pub-nav-actions{display:flex;align-items:center;gap:12px;}
+.pub-hero{position:relative;padding:80px 32px 0;overflow:hidden;}
+.pub-hero-inner{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding-bottom:70px;}
+.hero-copy h1{font-size:clamp(38px,5vw,60px);line-height:1.06;letter-spacing:-.02em;}
+.hero-copy h1 em{color:var(--green-700);font-style:italic;}
+.hero-copy p{margin-top:22px;font-size:17.5px;line-height:1.65;color:var(--gray-700);max-width:520px;}
+.hero-actions{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap;}
+.hero-stats{display:flex;gap:34px;margin-top:48px;flex-wrap:wrap;}
+.hero-stats div b{display:block;font-family:var(--font-display);font-size:26px;color:var(--green-800);}
+[data-theme="dark"] .hero-stats div b{color:var(--gold);}
+.hero-stats div span{font-size:12.5px;color:var(--gray-600);}
+.hero-media{position:relative;border-radius:var(--radius-xl);overflow:hidden;box-shadow:var(--shadow-lg);aspect-ratio:4/4.6;}
+.hero-media img{width:100%;height:100%;object-fit:cover;}
+.pulse-card{position:absolute;left:-30px;bottom:-26px;width:280px;background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);padding:18px 20px;}
+.pulse-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.pulse-head b{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;}
+.pulse-live{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--green-600);font-weight:700;}
+.pulse-live i{width:7px;height:7px;border-radius:50%;background:var(--green-500);animation:pulse 1.6s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+.pulse-row{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-top:1px dashed var(--gray-300);color:var(--gray-700);}
+.pulse-row b{color:var(--ink);font-weight:600;font-family:var(--font-mono);}
+.marquee-strip{border-top:1px solid var(--gray-200);border-bottom:1px solid var(--gray-200);background:var(--green-950);color:var(--gold-soft);padding:13px 0;overflow:hidden;white-space:nowrap;}
+.marquee-track{display:inline-block;padding-left:100%;animation:marquee 28s linear infinite;font-size:13.5px;letter-spacing:.02em;}
+.marquee-track span{margin:0 34px;opacity:.92;}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-100%);}}
+.about-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;align-items:start;}
+.value-list{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:8px;}
+.value-item{padding:22px;border-radius:var(--radius-md);background:var(--white);border:1px solid var(--gray-200);}
+.value-item .num{font-family:var(--font-mono);font-size:12px;color:var(--gold-dark);font-weight:600;}
+.value-item h4{margin-top:10px;font-size:16px;}
+.value-item p{margin-top:8px;font-size:13.8px;color:var(--gray-600);line-height:1.55;}
+.quote-block{margin-top:40px;padding:32px;border-radius:var(--radius-lg);background:var(--green-950);color:var(--gold-soft);position:relative;}
+.quote-block p{font-family:var(--font-display);font-size:19px;line-height:1.55;font-style:italic;}
+.quote-person{display:flex;align-items:center;gap:12px;margin-top:22px;}
+.quote-avatar{width:38px;height:38px;border-radius:50%;background:var(--gold);color:var(--green-950);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;}
+.quote-person span{display:block;font-size:12px;color:rgba(241,230,204,.7);font-style:normal;}
+.about-photo{border-radius:var(--radius-xl);overflow:hidden;box-shadow:var(--shadow-md);}
+.about-photo img{aspect-ratio:3/3.6;object-fit:cover;}
+.pillar-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:44px;}
+.pillar{padding:26px 22px;border-radius:var(--radius-md);background:var(--white);border:1px solid var(--gray-200);transition:.18s;}
+.pillar:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:var(--shadow-md);}
+.pillar .ic{font-size:24px;}
+.pillar h4{margin-top:14px;font-size:15.5px;}
+.pillar p{margin-top:8px;font-size:13.5px;color:var(--gray-600);line-height:1.55;}
+.classes-strip{display:flex;gap:16px;margin-top:44px;flex-wrap:wrap;}
+.class-chip{flex:1;min-width:140px;padding:20px;border-radius:var(--radius-md);background:var(--green-100);text-align:center;}
+[data-theme="dark"] .class-chip{background:var(--green-100);}
+.class-chip b{display:block;font-family:var(--font-display);font-size:20px;color:var(--green-800);}
+[data-theme="dark"] .class-chip b{color:var(--gold);}
+.class-chip span{font-size:12px;color:var(--gray-600);}
+.faculty-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:44px;}
+.fac-card{border-radius:var(--radius-lg);overflow:hidden;background:var(--white);border:1px solid var(--gray-200);}
+.fac-photo{aspect-ratio:1/1;background:var(--green-100);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:26px;color:var(--green-700);}
+.fac-info{padding:16px 18px;}
+.fac-info b{display:block;font-size:14.5px;}
+.fac-info span{font-size:12.5px;color:var(--gray-600);}
+.gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:150px;gap:14px;margin-top:44px;}
+.gallery-grid a{grid-row:span 2;border-radius:var(--radius-md);overflow:hidden;position:relative;}
+.gallery-grid a:nth-child(2),.gallery-grid a:nth-child(3){grid-row:span 1;}
+.gallery-grid img{width:100%;height:100%;object-fit:cover;transition:transform .35s;}
+.gallery-grid a:hover img{transform:scale(1.06);}
+.gallery-cap{position:absolute;left:0;right:0;bottom:0;padding:14px;background:linear-gradient(0deg,rgba(8,31,23,.82),transparent);color:#fff;font-size:12.5px;font-weight:600;}
+.notice-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:26px;margin-top:44px;}
+.notice-feature{border-radius:var(--radius-lg);overflow:hidden;background:var(--green-950);color:var(--white);padding:36px;position:relative;}
+.notice-feature .eyebrow{color:var(--gold);}
+.notice-feature .eyebrow::before{background:var(--gold);}
+.notice-feature h3{font-size:26px;margin-top:12px;max-width:380px;}
+.notice-feature p{margin-top:12px;color:rgba(255,255,255,.72);font-size:14.5px;max-width:420px;line-height:1.55;}
+.notice-meta{display:flex;gap:16px;margin-top:26px;font-size:13px;color:var(--gold-soft);}
+.notice-list{display:flex;flex-direction:column;gap:14px;}
+.notice-row{display:flex;gap:14px;padding:16px;border-radius:var(--radius-md);background:var(--white);border:1px solid var(--gray-200);}
+.notice-date{flex-shrink:0;width:52px;height:52px;border-radius:10px;background:var(--gold-soft);color:var(--gold-dark);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;line-height:1.1;}
+.notice-date b{font-size:17px;}
+.notice-date span{font-size:10px;text-transform:uppercase;}
+.notice-row h5{font-size:14px;font-weight:600;}
+.notice-row p{font-size:12.5px;color:var(--gray-600);margin-top:4px;}
+.admissions-band{border-radius:var(--radius-xl);background:linear-gradient(155deg,var(--green-900),var(--green-950));color:var(--white);padding:56px;display:grid;grid-template-columns:1fr .85fr;gap:50px;align-items:center;}
+.admissions-band h2{color:#fff;font-size:32px;max-width:480px;}
+.admissions-band p{color:rgba(255,255,255,.72);margin-top:16px;max-width:460px;line-height:1.6;}
+.adm-stats{display:flex;gap:30px;margin-top:28px;}
+.adm-stats b{display:block;font-family:var(--font-display);font-size:22px;color:var(--gold);}
+.adm-stats span{font-size:12px;color:rgba(255,255,255,.65);}
+.enquiry-form{background:var(--white);border-radius:var(--radius-lg);padding:26px;color:var(--ink);}
+.enquiry-form h4{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--gray-600);margin-bottom:16px;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--gray-700);}
+.field input,.field select,.field textarea{width:100%;padding:11px 13px;border-radius:8px;border:1px solid var(--gray-300);background:var(--paper);font-family:inherit;font-size:14px;color:var(--ink);}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green-600);outline:none;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.contact-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:44px;margin-top:44px;}
+.contact-info-row{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid var(--gray-200);}
+.contact-info-row .ic{width:42px;height:42px;border-radius:10px;background:var(--green-100);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.contact-info-row h5{font-size:13.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--gray-600);}
+.contact-info-row p{margin-top:6px;font-size:14.5px;line-height:1.55;}
+.map-wrap{border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--gray-200);height:100%;min-height:340px;}
+.map-wrap iframe{width:100%;height:100%;min-height:340px;border:0;}
+.pub-footer{background:var(--green-950);color:rgba(255,255,255,.65);padding:64px 0 26px;}
+.footer-grid{display:grid;grid-template-columns:1.4fr .8fr .8fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.12);}
+.footer-grid .brand-text b, .footer-grid .brand-text span{color:#fff;}
+.footer-grid p{margin-top:16px;font-size:13.5px;line-height:1.6;max-width:280px;}
+.footer-grid h5{color:#fff;font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:16px;}
+.footer-grid li{margin-bottom:10px;font-size:13.5px;}
+.footer-grid a:hover{color:var(--gold);}
+.footer-bottom{display:flex;justify-content:space-between;padding-top:22px;font-size:12.5px;flex-wrap:wrap;gap:10px;}
+.wa-fab{position:fixed;right:26px;bottom:26px;width:56px;height:56px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:var(--shadow-lg);z-index:60;}
+@media(max-width:980px){
+  .pub-links{display:none;}
+  .pub-hero-inner,.about-grid,.contact-grid,.notice-grid{grid-template-columns:1fr;}
+  .pillar-grid,.faculty-grid{grid-template-columns:repeat(2,1fr);}
+  .gallery-grid{grid-template-columns:repeat(2,1fr);}
+  .admissions-band{grid-template-columns:1fr;padding:34px;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+}
+
+/* ===================== LOGIN ===================== */
+#login-screen{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:var(--cream);}
+.login-visual{background:linear-gradient(165deg,var(--green-900),var(--green-950) 60%,var(--green-950));color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;}
+.login-visual::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 10%,rgba(201,166,103,.16),transparent 55%);}
+.login-visual-top{position:relative;z-index:1;}
+.login-quote{position:relative;z-index:1;max-width:420px;}
+.login-quote p{font-family:var(--font-display);font-size:23px;line-height:1.5;font-style:italic;color:var(--gold-soft);}
+.login-quote span{display:block;margin-top:16px;font-size:12.5px;color:rgba(255,255,255,.6);font-style:normal;}
+.login-visual-stats{position:relative;z-index:1;display:flex;gap:30px;}
+.login-visual-stats b{display:block;font-family:var(--font-display);font-size:24px;color:var(--gold);}
+.login-visual-stats span{font-size:11.5px;color:rgba(255,255,255,.6);}
+.login-form-col{display:flex;align-items:center;justify-content:center;padding:40px;}
+.login-box{width:100%;max-width:420px;}
+.login-back{font-size:13px;color:var(--gray-600);display:inline-flex;align-items:center;gap:6px;margin-bottom:28px;}
+.login-back:hover{color:var(--green-700);}
+.role-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0 26px;}
+.role-chip{padding:12px 6px;border-radius:10px;border:1.5px solid var(--gray-200);background:var(--white);text-align:center;font-size:11.5px;font-weight:600;color:var(--gray-700);transition:.15s;}
+.role-chip .ic{display:block;font-size:18px;margin-bottom:4px;}
+.role-chip.active,.role-chip:hover{border-color:var(--green-700);color:var(--green-800);background:var(--green-100);}
+.login-demo-note{margin-top:18px;padding:12px 14px;border-radius:10px;background:var(--gold-soft);color:var(--gold-dark);font-size:12.5px;line-height:1.5;}
+.login-checkbox{display:flex;align-items:center;justify-content:space-between;margin:16px 0 22px;font-size:13px;color:var(--gray-700);}
+.login-checkbox label{display:flex;align-items:center;gap:8px;}
+
+/* ===================== DASHBOARD APP SHELL ===================== */
+#app-shell{display:flex;min-height:100vh;background:var(--paper);}
+.sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--green-950);color:rgba(255,255,255,.82);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;position:relative;}
+.sidebar::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:1px;background:repeating-linear-gradient(to bottom,rgba(201,166,103,.35) 0 6px,transparent 6px 14px);}
+.sidebar-brand{display:flex;align-items:center;gap:12px;padding:22px 20px 18px 26px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sidebar-brand .brand-text b,.sidebar-brand .brand-text span{color:#fff;}
+.sidebar-brand .brand-text span{color:rgba(255,255,255,.5);}
+.sidebar-role{margin:16px 20px 6px 26px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.06);display:flex;align-items:center;gap:10px;}
+.sidebar-role .av{width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--green-950);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;}
+.sidebar-role b{display:block;font-size:12.5px;color:#fff;}
+.sidebar-role span{font-size:10.5px;color:var(--gold);text-transform:uppercase;letter-spacing:.04em;}
+.nav-group{margin-top:14px;padding:0 12px 0 26px;}
+.nav-group-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.35);padding:10px 8px 6px;}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;font-size:13.3px;font-weight:500;color:rgba(255,255,255,.72);margin-bottom:2px;transition:.15s;cursor:pointer;}
+.nav-item .ic{width:18px;text-align:center;font-size:14.5px;}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff;}
+.nav-item.active{background:var(--gold);color:var(--green-950);font-weight:700;}
+.sidebar-foot{margin-top:auto;padding:16px 20px 20px 26px;border-top:1px solid rgba(255,255,255,.08);font-size:11.5px;color:rgba(255,255,255,.4);}
+.main-col{flex:1;min-width:0;display:flex;flex-direction:column;}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:14px 30px;background:var(--white);border-bottom:1px solid var(--gray-200);}
+.topbar-left{display:flex;align-items:center;gap:16px;}
+.topbar-search{display:flex;align-items:center;gap:8px;background:var(--gray-100);border-radius:10px;padding:9px 14px;width:280px;}
+.topbar-search input{border:0;background:transparent;font-size:13.5px;width:100%;color:var(--ink);}
+.topbar-search input:focus{outline:none;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.page-title{font-size:20px;}
+.page-sub{font-size:12.5px;color:var(--gray-600);margin-top:2px;}
+.notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid var(--white);}
+.icon-wrap{position:relative;}
+.dropdown-panel{position:absolute;right:0;top:48px;width:320px;background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);padding:10px;z-index:80;}
+.dropdown-panel h5{font-size:12.5px;padding:8px 10px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.05em;}
+.dd-item{display:flex;gap:10px;padding:10px;border-radius:9px;}
+.dd-item:hover{background:var(--gray-100);}
+.dd-item .ic{width:32px;height:32px;border-radius:8px;background:var(--green-100);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.dd-item b{font-size:12.8px;display:block;}
+.dd-item span{font-size:11.5px;color:var(--gray-600);}
+.content-area{padding:26px 30px 60px;}
+.panel{display:none;}
+.panel.active{display:block;animation:fadein .25s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+.stat-card{padding:20px 22px;border-radius:var(--radius-lg);}
+.stat-card .top{display:flex;justify-content:space-between;align-items:flex-start;}
+.stat-card .ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.stat-card .val{font-family:var(--font-display);font-size:27px;margin-top:14px;}
+.stat-card .lbl{font-size:12.5px;color:var(--gray-600);margin-top:2px;}
+.stat-card .delta{font-size:11.5px;font-weight:700;margin-top:10px;display:inline-flex;align-items:center;gap:4px;}
+.up{color:var(--green-600);}.down{color:var(--red);}
+.grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+.panel-block{padding:22px;margin-top:18px;}
+.block-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.block-head h3{font-size:15.5px;}
+.block-head .sub{font-size:12px;color:var(--gray-600);margin-top:2px;}
+.chart-box{position:relative;height:230px;}
+.chart-box-sm{position:relative;height:170px;}
+.quick-actions{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+.qa-btn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:var(--radius-md);border:1px solid var(--gray-200);background:var(--white);font-size:12px;font-weight:600;color:var(--gray-700);}
+.qa-btn:hover{border-color:var(--green-600);color:var(--green-700);background:var(--green-100);}
+.qa-btn .ic{width:36px;height:36px;border-radius:9px;background:var(--green-100);display:flex;align-items:center;justify-content:center;font-size:16px;}
+.list-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--gray-100);}
+.list-row:last-child{border:0;}
+.list-row .av{width:34px;height:34px;border-radius:50%;background:var(--green-100);color:var(--green-700);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;}
+.list-row b{font-size:13px;display:block;}
+.list-row span{font-size:11.5px;color:var(--gray-600);}
+.list-row .r{margin-left:auto;text-align:right;}
+/* toolbar */
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+.toolbar-left{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--gray-100);border-radius:9px;padding:9px 13px;min-width:220px;}
+.search-box input{border:0;background:transparent;font-size:13px;width:100%;}
+.search-box input:focus{outline:none;}
+.select-sm{padding:9px 12px;border-radius:9px;border:1px solid var(--gray-200);background:var(--white);font-size:12.8px;color:var(--gray-700);}
+/* table */
+.table-wrap{overflow-x:auto;}
+table.data-table{width:100%;border-collapse:collapse;font-size:13px;}
+.data-table th{text-align:left;padding:11px 14px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--gray-600);border-bottom:1px solid var(--gray-200);white-space:nowrap;}
+.data-table td{padding:12px 14px;border-bottom:1px solid var(--gray-100);vertical-align:middle;}
+.data-table tr:hover td{background:var(--gray-100);cursor:pointer;}
+.cell-name{display:flex;align-items:center;gap:10px;}
+.cell-name .av{width:32px;height:32px;border-radius:9px;background:var(--green-100);color:var(--green-700);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11.5px;flex-shrink:0;}
+.cell-name b{font-size:13px;display:block;}
+.cell-name span{font-size:11.3px;color:var(--gray-600);}
+.row-actions{display:flex;gap:6px;}
+.row-actions button{width:28px;height:28px;border-radius:7px;border:1px solid var(--gray-200);background:var(--white);font-size:12px;}
+.row-actions button:hover{border-color:var(--green-600);}
+.pagination{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-size:12.5px;color:var(--gray-600);}
+.page-btns{display:flex;gap:6px;}
+.page-btns button{width:28px;height:28px;border-radius:7px;border:1px solid var(--gray-200);background:var(--white);font-size:12px;}
+.page-btns button.active{background:var(--green-900);color:#fff;border-color:var(--green-900);}
+/* forms/modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(8,31,23,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:24px;}
+.modal-overlay.active{display:flex;}
+.modal-box{background:var(--white);border-radius:var(--radius-lg);width:100%;max-width:560px;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg);}
+.modal-box.wide{max-width:760px;}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--gray-200);position:sticky;top:0;background:var(--white);}
+.modal-head h3{font-size:16.5px;}
+.modal-close{width:32px;height:32px;border-radius:9px;border:1px solid var(--gray-200);background:var(--white);font-size:14px;}
+.modal-body{padding:22px 24px;}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid var(--gray-200);position:sticky;bottom:0;background:var(--white);}
+.tab-row{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--gray-200);margin-bottom:20px;}
+.tab-btn{padding:11px 16px;font-size:12.8px;font-weight:600;color:var(--gray-600);border-bottom:2px solid transparent;white-space:nowrap;}
+.tab-btn.active{color:var(--green-700);border-color:var(--green-700);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+/* profile */
+.profile-head{display:flex;gap:20px;align-items:center;}
+.profile-photo{width:84px;height:84px;border-radius:18px;background:var(--green-100);color:var(--green-700);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:28px;flex-shrink:0;}
+.profile-meta h2{font-size:21px;}
+.profile-meta .tags{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px;}
+.info-item{padding:14px 16px;border-radius:10px;background:var(--gray-100);}
+.info-item span{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--gray-600);}
+.info-item b{display:block;margin-top:5px;font-size:13.5px;}
+/* toast */
+.toast-wrap{position:fixed;top:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:10px;}
+.toast{background:var(--green-950);color:#fff;padding:13px 18px;border-radius:10px;font-size:13px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;min-width:240px;animation:toastin .25s ease;}
+@keyframes toastin{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+/* timetable */
+.tt-grid{display:grid;grid-template-columns:90px repeat(6,1fr);gap:6px;}
+.tt-cell{padding:10px 8px;border-radius:8px;font-size:11.5px;text-align:center;}
+.tt-head{background:var(--green-950);color:#fff;font-weight:600;padding:10px 6px;border-radius:8px;font-size:11.5px;text-align:center;}
+.tt-period{background:var(--gray-100);font-weight:600;display:flex;align-items:center;justify-content:center;}
+.tt-subj{background:var(--white);border:1px solid var(--gray-200);cursor:pointer;}
+.tt-subj:hover{border-color:var(--green-600);}
+.tt-subj b{display:block;font-size:12px;}
+.tt-subj span{font-size:10px;color:var(--gray-600);}
+.tt-break{background:var(--gold-soft);color:var(--gold-dark);font-weight:700;display:flex;align-items:center;justify-content:center;}
+/* misc */
+.progress-track{height:7px;border-radius:99px;background:var(--gray-200);overflow:hidden;}
+.progress-fill{height:100%;border-radius:99px;background:var(--green-600);}
+.empty-state{text-align:center;padding:50px 20px;color:var(--gray-500);}
+.empty-state .ic{font-size:34px;margin-bottom:12px;}
+@media print{
+  body *{visibility:hidden;}
+  #print-area,#print-area *{visibility:visible;}
+  #print-area{position:absolute;left:0;top:0;width:100%;}
+}
+@media(max-width:1100px){
+  .stat-grid,.grid-4,.quick-actions{grid-template-columns:repeat(2,1fr);}
+  .grid-2,.grid-3{grid-template-columns:1fr;}
+  .info-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:860px){
+  #login-screen{grid-template-columns:1fr;}
+  .login-visual{display:none;}
+  .sidebar{position:fixed;left:-280px;z-index:90;transition:.25s;box-shadow:var(--shadow-lg);}
+  .sidebar.open{left:0;}
+  .topbar-search{display:none;}
+  .stat-grid,.grid-4,.quick-actions,.role-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== PUBLIC WEBSITE ===================== -->
+<div id="public-site">
+  <nav class="pub-nav">
+    <div class="pub-nav-inner">
+      <div class="brand">
+        <div class="brand-mark">GEI</div>
+        <div class="brand-text"><b>Genius Educational</b><span>Institute · Modasa</span></div>
+      </div>
+      <div class="pub-links">
+        <a href="#about">About</a>
+        <a href="#academics">Academics</a>
+        <a href="#faculty">Faculty</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#notices">Notice Board</a>
+        <a href="#admissions">Admissions</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div class="pub-nav-actions">
+        <button class="btn btn-ghost btn-sm" onclick="toggleTheme()" id="theme-btn-pub">🌓</button>
+        <button class="btn btn-primary btn-sm" onclick="showLogin()">Login Portal</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="pub-hero">
+    <div class="pub-hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow">Modasa, Gujarat · Estd. Academic Excellence</span>
+        <h1>Empowering Students.<br><em>Inspiring</em> Excellence.</h1>
+        <p>Genius Educational Institute blends disciplined academics, caring mentorship and modern facilities to help every child become confident, capable and curious for life.</p>
+        <div class="hero-actions">
+          <a href="#about" class="btn btn-primary">Explore School</a>
+          <a href="#admissions" class="btn btn-ghost">Admission Enquiry</a>
+          <a href="javascript:void(0)" class="btn btn-gold" onclick="showLogin()">Login Portal →</a>
+        </div>
+        <div class="hero-stats">
+          <div><b>1,860+</b><span>Students</span></div>
+          <div><b>92</b><span>Faculty Members</span></div>
+          <div><b>27</b><span>Years of Legacy</span></div>
+          <div><b>98.4%</b><span>Result Rate</span></div>
+        </div>
+      </div>
+      <div class="hero-media">
+        <img src="https://i.ibb.co/mFgzsRqZ/unnamed-1.webp" alt="Genius Educational Institute campus">
+        <div class="pulse-card">
+          <div class="pulse-head"><b>Today at GEI</b><span class="pulse-live"><i></i>Live</span></div>
+          <div class="pulse-row"><span>Attendance Marked</span><b>1,742 / 1,860</b></div>
+          <div class="pulse-row"><span>Fee Collected Today</span><b>₹4,86,200</b></div>
+          <div class="pulse-row"><span>Buses on Route</span><b>12 / 12</b></div>
+          <div class="pulse-row"><span>Upcoming PTM</span><b>29 Aug</b></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="marquee-strip">
+    <div class="marquee-track">
+      <span>📢 Annual Sports Day — 29 Aug 2026</span>
+      <span>🎓 Admissions open for 2026‑27, PP to Class 12</span>
+      <span>🏆 GEI wins Inter‑School Science Exhibition</span>
+      <span>📚 New library wing opens next month</span>
+      <span>📢 Annual Sports Day — 29 Aug 2026</span>
+      <span>🎓 Admissions open for 2026‑27, PP to Class 12</span>
+      <span>🏆 GEI wins Inter‑School Science Exhibition</span>
+      <span>📚 New library wing opens next month</span>
+    </div>
+  </div>
+
+  <section class="section" id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-photo"><img src="https://i.ibb.co/v6wJMqms/unnamed-2.webp" alt="Students at Genius Educational Institute"></div>
+        <div>
+          <span class="eyebrow">About Us</span>
+          <h2 style="margin-top:14px;font-size:clamp(26px,3vw,36px);">A campus built around every child's potential</h2>
+          <p style="margin-top:14px;color:var(--gray-700);font-size:16px;line-height:1.65;">From foundational years through board examinations, our approach pairs rigorous academics with real character development — guided by experienced educators and a genuinely caring staff.</p>
+          <div class="value-list">
+            <div class="value-item"><div class="num">01</div><h4>Vision</h4><p>To be the region's most trusted institute for holistic, future‑ready education.</p></div>
+            <div class="value-item"><div class="num">02</div><h4>Mission</h4><p>Personalised learning through small class sizes and modern pedagogy.</p></div>
+            <div class="value-item"><div class="num">03</div><h4>Facilities</h4><p>Smart classrooms, science &amp; computer labs, a 12,000‑book library.</p></div>
+            <div class="value-item"><div class="num">04</div><h4>Values</h4><p>Discipline, empathy and academic honesty woven into daily school life.</p></div>
+          </div>
+          <div class="quote-block">
+            <p>"Every student who walks through our gates carries a different kind of promise. Our work is to give each of them the structure, attention and encouragement to fulfil it."</p>
+            <div class="quote-person"><div class="quote-avatar">RP</div><div><b>Dr. Rajesh Parikh</b><span>Principal, Genius Educational Institute</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="academics" style="background:var(--paper);">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Academics</span>
+        <h2>Structured learning, from Pre‑Primary to Class 12</h2>
+        <p>A well‑sequenced curriculum with continuous assessment, remedial support and dedicated exam preparation tracks.</p>
+      </div>
+      <div class="pillar-grid">
+        <div class="pillar"><div class="ic">📘</div><h4>CBSE Curriculum</h4><p>Aligned to national board standards, emphasising conceptual clarity over rote learning.</p></div>
+        <div class="pillar"><div class="ic">🔬</div><h4>STEM &amp; Labs</h4><p>Dedicated physics, chemistry, biology and computer labs used weekly from Class 6.</p></div>
+        <div class="pillar"><div class="ic">🎨</div><h4>Co‑Curricular</h4><p>Art, music, robotics and elocution clubs run alongside academics, not after it.</p></div>
+        <div class="pillar"><div class="ic">🏆</div><h4>Sports Program</h4><p>Daily physical education plus competitive coaching in athletics, cricket and badminton.</p></div>
+      </div>
+      <div class="classes-strip">
+        <div class="class-chip"><b>PP</b><span>Pre‑Primary</span></div>
+        <div class="class-chip"><b>1–5</b><span>Primary</span></div>
+        <div class="class-chip"><b>6–8</b><span>Middle</span></div>
+        <div class="class-chip"><b>9–10</b><span>Secondary</span></div>
+        <div class="class-chip"><b>11–12</b><span>Sr. Sec · Science</span></div>
+        <div class="class-chip"><b>11–12</b><span>Sr. Sec · Commerce</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faculty">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Faculty</span>
+        <h2>Educators who stay for the long run</h2>
+        <p>An experienced, credentialed faculty with an average tenure of 8+ years at GEI.</p>
+      </div>
+      <div class="faculty-grid" id="faculty-grid"></div>
+    </div>
+  </section>
+
+  <section class="section" id="gallery" style="background:var(--paper);">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Campus Life</span>
+        <h2>Gallery</h2>
+        <p>Moments from classrooms, competitions and campus events.</p>
+      </div>
+      <div class="gallery-grid">
+        <a href="#"><img src="https://i.ibb.co/gkT6B4P/unnamed-3.webp" alt="Annual Day Celebrations"><span class="gallery-cap">Annual Day Celebrations</span></a>
+        <a href="#"><img src="https://i.ibb.co/YTV7zkK7/unnamed.webp" alt="Science Exhibition"><span class="gallery-cap">Science Exhibition</span></a>
+        <a href="#"><img src="https://i.ibb.co/mFgzsRqZ/unnamed-1.webp" alt="Inter-School Sports Meet"><span class="gallery-cap">Inter‑School Sports Meet</span></a>
+        <a href="#"><img src="https://i.ibb.co/v6wJMqms/unnamed-2.webp" alt="Smart Classroom Sessions"><span class="gallery-cap">Smart Classroom Sessions</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="notices">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Stay Updated</span>
+        <h2>Notice Board &amp; Upcoming Events</h2>
+        <p>Everything happening on campus this term.</p>
+      </div>
+      <div class="notice-grid">
+        <div class="notice-feature">
+          <span class="eyebrow">Featured Event</span>
+          <h3>Annual Sports Day 2026</h3>
+          <p>Join us on the main ground for a full day of athletics, house competitions and prize distribution.</p>
+          <div class="notice-meta"><span>📅 29 Aug · 8:00 AM</span><span>📍 Main Ground</span></div>
+        </div>
+        <div class="notice-list" id="notice-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="admissions" style="background:var(--paper);">
+    <div class="container">
+      <div class="admissions-band">
+        <div>
+          <span class="eyebrow" style="color:var(--gold);">Admissions Open · 2026‑27</span>
+          <h2>Begin your child's journey at Genius Educational Institute</h2>
+          <p>Submit an enquiry and our admissions desk will reach out within one working day with class availability, fee structure and document requirements.</p>
+          <div class="adm-stats"><div><b>PP–12</b><span>Classes Open</span></div><div><b>Rolling</b><span>Admissions</span></div></div>
+        </div>
+        <form class="enquiry-form" onsubmit="submitEnquiry(event)">
+          <h4>Admission Enquiry Form</h4>
+          <div class="field"><label>Student Name</label><input type="text" required placeholder="Full name"></div>
+          <div class="field"><label>Class Applying For</label>
+            <select required><option value="">Select class</option><option>Pre‑Primary</option><option>Class 1</option><option>Class 5</option><option>Class 8</option><option>Class 10</option><option>Class 11</option></select>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Parent Mobile</label><input type="tel" required placeholder="+91"></div>
+            <div class="field"><label>Email (optional)</label><input type="email" placeholder="you@email.com"></div>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">Submit Enquiry</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Get In Touch</span>
+        <h2>Visit or contact our campus</h2>
+      </div>
+      <div class="contact-grid">
+        <div>
+          <div class="contact-info-row"><div class="ic">📍</div><div><h5>Campus Address</h5><p>Genius Educational Institute<br>F82C+M8P, SH 5, New Laxmi Nagar, Modasa,<br>Khalikpur, Gujarat 383315, India</p></div></div>
+          <div class="contact-info-row"><div class="ic">📞</div><div><h5>Phone</h5><p>+91 98765 43210 · +91 79 4000 1234</p></div></div>
+          <div class="contact-info-row"><div class="ic">✉️</div><div><h5>Email</h5><p>admissions@geniuseducational.edu.in</p></div></div>
+          <div class="contact-info-row"><div class="ic">🕒</div><div><h5>Office Hours</h5><p>Mon – Sat, 8:00 AM – 4:00 PM</p></div></div>
+          <div class="hero-actions" style="margin-top:22px;">
+            <a href="tel:+919876543210" class="btn btn-primary">📞 Call Now</a>
+            <a href="https://wa.me/919876543210" target="_blank" class="btn btn-ghost">WhatsApp</a>
+          </div>
+        </div>
+        <div class="map-wrap">
+          <iframe src="https://maps.google.com/maps?q=F82C%2BM8P%2C%20SH%205%2C%20New%20Laxmi%20Nagar%2C%20Modasa%2C%20Khalikpur%2C%20Gujarat%20383315&t=&z=15&ie=UTF8&iwloc=&output=embed" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pub-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand">
+            <div class="brand-mark">GEI</div>
+            <div class="brand-text"><b>Genius Educational Institute</b></div>
+          </div>
+          <p>F82C+M8P, SH 5, New Laxmi Nagar, Modasa, Khalikpur, Gujarat 383315, India</p>
+        </div>
+        <div><h5>Explore</h5><ul><li><a href="#about">About School</a></li><li><a href="#academics">Academics</a></li><li><a href="#faculty">Faculty</a></li><li><a href="#gallery">Gallery</a></li></ul></div>
+        <div><h5>Portals</h5><ul><li><a href="javascript:showLogin()">Student Login</a></li><li><a href="javascript:showLogin()">Parent Login</a></li><li><a href="javascript:showLogin()">Staff Login</a></li><li><a href="#admissions">Admissions</a></li></ul></div>
+        <div><h5>Contact</h5><ul><li>+91 98765 43210</li><li>admissions@geniuseducational.edu.in</li><li>Modasa, Gujarat 383315</li></ul></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Genius Educational Institute. All rights reserved.</span>
+        <span>Built on the GEI School ERP</span>
+      </div>
+    </div>
+  </footer>
+
+  <a class="wa-fab" href="https://wa.me/919876543210" target="_blank" title="Chat on WhatsApp">💬</a>
+</div>
+
+<!-- ===================== LOGIN SCREEN ===================== -->
+<div id="login-screen" class="hidden">
+  <div class="login-visual">
+    <div class="login-visual-top">
+      <div class="brand"><div class="brand-mark">GEI</div><div class="brand-text"><b>Genius Educational Institute</b><span>School Management ERP</span></div></div>
+    </div>
+    <div class="login-quote">
+      <p>"One platform for admissions, attendance, fees, exams and every parent conversation in between."</p>
+      <span>— Administration, Genius Educational Institute</span>
+    </div>
+    <div class="login-visual-stats">
+      <div><b>1,860+</b><span>Students Managed</span></div>
+      <div><b>10</b><span>Connected Portals</span></div>
+      <div><b>99.9%</b><span>Uptime</span></div>
+    </div>
+  </div>
+  <div class="login-form-col">
+    <div class="login-box">
+      <a class="login-back" href="javascript:showPublicSite()">← Back to School Website</a>
+      <h2 style="font-size:26px;">Welcome back</h2>
+      <p style="margin-top:8px;color:var(--gray-600);font-size:14px;">Select your role and sign in to continue</p>
+      <div class="role-grid" id="role-grid"></div>
+      <form onsubmit="doLogin(event)">
+        <div class="field"><label>Email or Phone</label><input type="text" value="admin@gei.edu.in" required></div>
+        <div class="field"><label>Password</label><input type="password" value="••••••••" required></div>
+        <div class="login-checkbox">
+          <label><input type="checkbox" checked style="width:auto;"> Remember me</label>
+          <a href="javascript:toast('Password reset link sent to registered email')">Forgot Password?</a>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Secure Login →</button>
+      </form>
+      <div class="login-demo-note">⚡ This is a front‑end demo — any password signs you in. Pick a role above to explore that portal's view of the ERP.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ERP APP SHELL ===================== -->
+<div id="app-shell" class="hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-mark">GEI</div>
+      <div class="brand-text"><b>Genius Educational</b><span>School ERP</span></div>
+    </div>
+    <div class="sidebar-role">
+      <div class="av" id="role-avatar">A</div>
+      <div><b id="role-name">Admin User</b><span id="role-title">Super Admin</span></div>
+    </div>
+    <nav id="sidebar-nav" style="flex:1;padding-bottom:14px;"></nav>
+    <div class="sidebar-foot">GEI School ERP · v2.6<br>© 2026 Genius Educational Institute</div>
+  </aside>
+
+  <div class="main-col">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn-icon" onclick="document.getElementById('sidebar').classList.toggle('open')" style="display:none;" id="hamburger">☰</button>
+        <div>
+          <div class="page-title" id="page-title">Dashboard</div>
+          <div class="page-sub" id="page-sub">Welcome back — here's what's happening at GEI today.</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-search"><span>🔍</span><input type="text" id="global-search" placeholder="Search students, teachers, receipts…" oninput="globalSearch(this.value)"></div>
+        <button class="btn-icon" onclick="toggleTheme()">🌓</button>
+        <div class="icon-wrap">
+          <button class="btn-icon" onclick="toggleDropdown('notif-dd')" style="position:relative;">🔔<span class="notif-dot"></span></button>
+          <div class="dropdown-panel hidden" id="notif-dd">
+            <h5>Notifications</h5>
+            <div class="dd-item"><div class="ic">💰</div><div><b>Fee reminder sent</b><span>412 parents notified · 10 min ago</span></div></div>
+            <div class="dd-item"><div class="ic">📝</div><div><b>Leave request pending</b><span>Priya Vaghela · Sick leave · 2 days</span></div></div>
+            <div class="dd-item"><div class="ic">🚌</div><div><b>Route 4 delayed</b><span>Traffic near Modasa bypass · 20 min ago</span></div></div>
+            <div class="dd-item"><div class="ic">🎂</div><div><b>3 birthdays today</b><span>Class 6‑A, 8‑B, 10‑A</span></div></div>
+          </div>
+        </div>
+        <div class="icon-wrap">
+          <button class="btn-icon" onclick="toggleDropdown('mail-dd')">✉️</button>
+          <div class="dropdown-panel hidden" id="mail-dd">
+            <h5>Messages</h5>
+            <div class="dd-item"><div class="ic">👩‍🏫</div><div><b>Meera Solanki (Teacher)</b><span>"Can we reschedule the 8‑A PTM slot?"</span></div></div>
+            <div class="dd-item"><div class="ic">👨‍👩‍👧</div><div><b>Kiran Patel (Parent)</b><span>"Received the fee receipt, thank you."</span></div></div>
+          </div>
+        </div>
+        <div class="icon-wrap" onclick="toggleDropdown('user-dd')" style="cursor:pointer;">
+          <div class="list-row" style="border:0;padding:0;"><div class="av">A</div><b style="font-size:12.5px;" id="topbar-role-name">Admin User</b></div>
+          <div class="dropdown-panel hidden" id="user-dd" style="width:200px;">
+            <div class="dd-item" onclick="go('settings')">⚙️ Settings</div>
+            <div class="dd-item" onclick="logout()">↩ Logout</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="content-area" id="content-area">
+
+      <!-- OVERVIEW / DASHBOARD (rendered per-role by JS) -->
+      <div class="panel active" id="panel-overview" data-title="Dashboard" data-sub="Welcome back — here's what's happening at GEI today.">
+        <div id="overview-content"></div>
+      </div>
+
+      <!-- ADMISSIONS -->
+      <div class="panel" id="panel-admissions" data-title="Admission Management" data-sub="2026‑27 admission cycle · rolling enquiries">
+        <div class="grid-4">
+          <div class="stat-card card"><div class="lbl">Total Enquiries</div><div class="val">318</div></div>
+          <div class="stat-card card"><div class="lbl">Pending Applications</div><div class="val">54</div></div>
+          <div class="stat-card card"><div class="lbl">Approved Admissions</div><div class="val">146</div></div>
+          <div class="stat-card card"><div class="lbl">Pending Documents</div><div class="val">21</div></div>
+        </div>
+        <div class="card panel-block">
+          <div class="toolbar"><div class="toolbar-left"><div class="search-box">🔍<input placeholder="Search applicant…"></div><select class="select-sm"><option>All Stages</option><option>Enquiry</option><option>Interview Scheduled</option><option>Document Verification</option><option>Approved</option><option>Waiting List</option><option>Rejected</option></select></div><button class="btn btn-primary btn-sm" onclick="toast('Admission form opened')">+ New Application</button></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Applicant</th><th>Class Applied</th><th>Parent Contact</th><th>Applied On</th><th>Documents</th><th>Stage</th><th></th></tr></thead>
+          <tbody id="admissions-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- CLASS & SECTION -->
+      <div class="panel" id="panel-classes" data-title="Class &amp; Section Management" data-sub="Academic Year 2026‑27">
+        <div class="card panel-block">
+          <div class="toolbar"><div class="toolbar-left"><span class="badge badge-blue">Academic Year: 2026‑27</span></div><button class="btn btn-primary btn-sm" onclick="toast('New class created')">+ Add Class</button></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Class</th><th>Sections</th><th>Class Teacher</th><th>Room No.</th><th>Students</th><th>Capacity</th><th></th></tr></thead>
+          <tbody id="classes-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- STUDENT MANAGEMENT -->
+      <div class="panel" id="panel-students" data-title="Student Management" data-sub="1,860 students across Pre‑Primary to Class 12">
+        <div id="students-list-view">
+          <div class="grid-4" style="margin-bottom:18px;">
+            <div class="stat-card card" style="background:var(--green-100);"><div class="lbl">Total Students</div><div class="val">1,860</div></div>
+            <div class="stat-card card" style="background:var(--blue-soft);"><div class="lbl">Boys / Girls</div><div class="val">972 / 888</div></div>
+            <div class="stat-card card" style="background:var(--amber-soft);"><div class="lbl">New Admissions (2026‑27)</div><div class="val">146</div></div>
+            <div class="stat-card card" style="background:var(--green-ok-soft);"><div class="lbl">Avg. Attendance</div><div class="val">93.6%</div></div>
+          </div>
+          <div class="card panel-block">
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <div class="search-box">🔍<input type="text" id="student-search" placeholder="Search by name, ID, admission no…" oninput="renderStudents()"></div>
+                <select class="select-sm" id="student-class-filter" onchange="renderStudents()">
+                  <option value="">All Classes</option>
+                </select>
+                <select class="select-sm" id="student-status-filter" onchange="renderStudents()">
+                  <option value="">All Status</option><option>Active</option><option>Inactive</option>
+                </select>
+              </div>
+              <div class="toolbar-left">
+                <button class="btn btn-ghost btn-sm" onclick="exportTableToExcel('students-table','GEI_Students')">⭳ Export Excel</button>
+                <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨 Print</button>
+                <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-student')">+ Add Student</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="print-area">
+              <table class="data-table" id="students-table">
+                <thead><tr><th>Student</th><th>Adm. No.</th><th>Class</th><th>Roll No</th><th>Guardian</th><th>Contact</th><th>Attendance</th><th>Fee Status</th><th>Status</th><th></th></tr></thead>
+                <tbody id="students-tbody"></tbody>
+              </table>
+            </div>
+            <div class="pagination"><span id="students-count-lbl">Showing students</span><div class="page-btns"><button class="active">1</button><button>2</button><button>3</button><button>›</button></div></div>
+          </div>
+        </div>
+
+        <div id="students-profile-view" class="hidden">
+          <button class="btn btn-ghost btn-sm" onclick="closeStudentProfile()" style="margin-bottom:16px;">← Back to Student List</button>
+          <div class="card panel-block">
+            <div class="profile-head">
+              <div class="profile-photo" id="sp-photo">AV</div>
+              <div class="profile-meta">
+                <h2 id="sp-name">Student Name</h2>
+                <div class="tags">
+                  <span class="badge badge-green" id="sp-class">Class</span>
+                  <span class="badge badge-blue" id="sp-adm">Adm No.</span>
+                  <span class="badge badge-gray" id="sp-house">House</span>
+                </div>
+              </div>
+              <div style="margin-left:auto;display:flex;gap:8px;">
+                <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨 Print Profile</button>
+                <button class="btn btn-primary btn-sm">✎ Edit</button>
+              </div>
+            </div>
+            <div class="tab-row" style="margin-top:22px;">
+              <div class="tab-btn active" onclick="switchTab(this,'sp-overview')">Overview</div>
+              <div class="tab-btn" onclick="switchTab(this,'sp-academic')">Academic</div>
+              <div class="tab-btn" onclick="switchTab(this,'sp-attendance')">Attendance</div>
+              <div class="tab-btn" onclick="switchTab(this,'sp-fees')">Fees</div>
+              <div class="tab-btn" onclick="switchTab(this,'sp-exams')">Exams</div>
+              <div class="tab-btn" onclick="switchTab(this,'sp-homework')">Homework</div>
+              <div class="tab-btn" onclick="switchTab(this,'sp-docs')">Documents</div>
+              <div class="tab-btn" onclick="switchTab(this,'sp-transport')">Transport</div>
+              <div class="tab-btn" onclick="switchTab(this,'sp-health')">Health</div>
+              <div class="tab-btn" onclick="switchTab(this,'sp-discipline')">Discipline</div>
+            </div>
+            <div class="tab-content active" id="sp-overview">
+              <div class="info-grid" id="sp-info-grid"></div>
+              <div class="grid-2" style="margin-top:18px;">
+                <div class="card panel-block" style="margin-top:0;">
+                  <div class="block-head"><h3>Parent / Guardian</h3></div>
+                  <div id="sp-parents"></div>
+                </div>
+                <div class="card panel-block" style="margin-top:0;">
+                  <div class="block-head"><h3>Emergency Contact</h3></div>
+                  <div id="sp-emergency"></div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-content" id="sp-academic">
+              <div class="table-wrap"><table class="data-table"><thead><tr><th>Subject</th><th>Teacher</th><th>Term 1</th><th>Term 2</th><th>Grade</th></tr></thead><tbody id="sp-academic-tbody"></tbody></table></div>
+            </div>
+            <div class="tab-content" id="sp-attendance">
+              <div class="grid-2">
+                <div class="chart-box"><canvas id="sp-attendance-chart"></canvas></div>
+                <div>
+                  <div class="list-row"><span>Present</span><b class="r" style="margin-left:auto;">176 days</b></div>
+                  <div class="list-row"><span>Absent</span><b class="r" style="margin-left:auto;">8 days</b></div>
+                  <div class="list-row"><span>Late</span><b class="r" style="margin-left:auto;">5 days</b></div>
+                  <div class="list-row"><span>Leave</span><b class="r" style="margin-left:auto;">3 days</b></div>
+                  <div class="list-row"><span>Overall %</span><b class="r" style="margin-left:auto;color:var(--green-600);">93.6%</b></div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-content" id="sp-fees">
+              <div class="table-wrap"><table class="data-table"><thead><tr><th>Installment</th><th>Due Date</th><th>Amount</th><th>Status</th><th>Paid On</th></tr></thead>
+              <tbody>
+                <tr><td>Term 1 — Tuition</td><td>10 Jun 2026</td><td>₹18,500</td><td><span class="badge badge-green">Paid</span></td><td>05 Jun 2026</td></tr>
+                <tr><td>Term 2 — Tuition</td><td>10 Sep 2026</td><td>₹18,500</td><td><span class="badge badge-amber">Pending</span></td><td>—</td></tr>
+                <tr><td>Transport Fee</td><td>10 Jun 2026</td><td>₹6,000</td><td><span class="badge badge-green">Paid</span></td><td>05 Jun 2026</td></tr>
+                <tr><td>Annual Fee</td><td>15 Apr 2026</td><td>₹4,200</td><td><span class="badge badge-green">Paid</span></td><td>02 Apr 2026</td></tr>
+              </tbody></table></div>
+            </div>
+            <div class="tab-content" id="sp-exams">
+              <div class="table-wrap"><table class="data-table"><thead><tr><th>Exam</th><th>Total</th><th>Obtained</th><th>Percentage</th><th>Grade</th><th>Rank</th></tr></thead>
+              <tbody>
+                <tr><td>Unit Test 1</td><td>500</td><td>438</td><td>87.6%</td><td>A</td><td>4 / 42</td></tr>
+                <tr><td>Mid Term</td><td>500</td><td>452</td><td>90.4%</td><td>A+</td><td>2 / 42</td></tr>
+                <tr><td>Unit Test 2</td><td>500</td><td>445</td><td>89.0%</td><td>A+</td><td>3 / 42</td></tr>
+              </tbody></table></div>
+            </div>
+            <div class="tab-content" id="sp-homework">
+              <div class="list-row"><div class="av">📐</div><div><b>Maths — Ex 4.2, Q1‑10</b><span>Due 20 Aug · Submitted</span></div><span class="badge badge-green r">Graded — A</span></div>
+              <div class="list-row"><div class="av">🧪</div><div><b>Science — Lab Report</b><span>Due 22 Aug · Pending</span></div><span class="badge badge-amber r">Not Submitted</span></div>
+              <div class="list-row"><div class="av">📖</div><div><b>English — Essay: My Vision 2030</b><span>Due 18 Aug · Submitted</span></div><span class="badge badge-green r">Graded — A+</span></div>
+            </div>
+            <div class="tab-content" id="sp-docs">
+              <div class="list-row"><div class="av">📄</div><div><b>Birth Certificate</b><span>Verified</span></div><button class="btn btn-ghost btn-sm r">View</button></div>
+              <div class="list-row"><div class="av">🪪</div><div><b>Aadhaar Card</b><span>Verified</span></div><button class="btn btn-ghost btn-sm r">View</button></div>
+              <div class="list-row"><div class="av">🏫</div><div><b>Transfer Certificate</b><span>Verified</span></div><button class="btn btn-ghost btn-sm r">View</button></div>
+            </div>
+            <div class="tab-content" id="sp-transport"><p style="color:var(--gray-700);">Route <b>4 — Khalikpur–Modasa</b>, Bus <b>GJ‑09‑ER‑4521</b>, Pickup point <b>New Laxmi Nagar Stop</b>, driver <b>Bharat Rathva</b> (+91 90999 11223).</p></div>
+            <div class="tab-content" id="sp-health"><p style="color:var(--gray-700);">Blood Group: <b>B+</b> · No known allergies on file · Last health check‑up: 12 Jul 2026.</p></div>
+            <div class="tab-content" id="sp-discipline"><div class="empty-state"><div class="ic">✅</div>No discipline records — clean conduct history.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEACHERS -->
+      <div class="panel" id="panel-teachers" data-title="Teacher Management" data-sub="92 faculty members across 14 departments">
+        <div class="card panel-block">
+          <div class="toolbar">
+            <div class="toolbar-left"><div class="search-box">🔍<input placeholder="Search teacher…" id="teacher-search" oninput="renderTeachers()"></div><select class="select-sm" id="teacher-dept-filter" onchange="renderTeachers()"><option value="">All Departments</option><option>Mathematics</option><option>Science</option><option>English</option><option>Social Studies</option><option>Computer Science</option><option>Physical Education</option></select></div>
+            <div class="toolbar-left"><button class="btn btn-ghost btn-sm" onclick="exportTableToExcel('teachers-table','GEI_Teachers')">⭳ Export Excel</button><button class="btn btn-primary btn-sm" onclick="openModal('modal-add-teacher')">+ Add Teacher</button></div>
+          </div>
+          <div class="table-wrap"><table class="data-table" id="teachers-table"><thead><tr><th>Teacher</th><th>ID</th><th>Department</th><th>Subjects</th><th>Classes</th><th>Experience</th><th>Contact</th><th>Status</th><th></th></tr></thead>
+          <tbody id="teachers-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- STAFF / HR -->
+      <div class="panel" id="panel-staff" data-title="Staff Management (HR)" data-sub="Non-teaching staff across departments">
+        <div class="grid-4">
+          <div class="stat-card card"><div class="lbl">Total Staff</div><div class="val">58</div></div>
+          <div class="stat-card card"><div class="lbl">Present Today</div><div class="val">55</div></div>
+          <div class="stat-card card"><div class="lbl">On Leave</div><div class="val">3</div></div>
+          <div class="stat-card card"><div class="lbl">Open Positions</div><div class="val">2</div></div>
+        </div>
+        <div class="card panel-block">
+          <div class="toolbar"><div class="toolbar-left"><div class="search-box">🔍<input placeholder="Search staff…"></div><select class="select-sm"><option>All Roles</option><option>Accountant</option><option>Clerk</option><option>Receptionist</option><option>Peon</option><option>Driver</option><option>Librarian</option><option>Security</option></select></div><button class="btn btn-primary btn-sm" onclick="toast('Staff member added')">+ Add Staff</button></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Staff</th><th>Role</th><th>Department</th><th>Joining Date</th><th>Contact</th><th>Attendance</th><th>Status</th><th></th></tr></thead>
+          <tbody id="staff-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- PAYROLL -->
+      <div class="panel" id="panel-payroll" data-title="Payroll &amp; Salary" data-sub="August 2026 payroll cycle">
+        <div class="grid-4">
+          <div class="stat-card card"><div class="lbl">Monthly Payroll</div><div class="val">₹28.4L</div></div>
+          <div class="stat-card card"><div class="lbl">Paid</div><div class="val">126</div></div>
+          <div class="stat-card card"><div class="lbl">Pending</div><div class="val">18</div></div>
+          <div class="stat-card card"><div class="lbl">Partially Paid</div><div class="val">6</div></div>
+        </div>
+        <div class="card panel-block">
+          <div class="toolbar"><div class="toolbar-left"><select class="select-sm"><option>August 2026</option><option>July 2026</option><option>June 2026</option></select><select class="select-sm"><option>All Status</option><option>Paid</option><option>Pending</option><option>Partially Paid</option></select></div><button class="btn btn-primary btn-sm" onclick="toast('Payroll run started for August 2026')">▶ Run Payroll</button></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Employee</th><th>Role</th><th>Basic</th><th>Allowances</th><th>Deductions</th><th>Net Salary</th><th>Status</th><th></th></tr></thead>
+          <tbody id="payroll-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- ATTENDANCE -->
+      <div class="panel" id="panel-attendance" data-title="Attendance Management" data-sub="Mark and review daily attendance">
+        <div class="grid-4">
+          <div class="stat-card card"><div class="lbl">Present Today</div><div class="val" style="color:var(--green-600);">1,742</div></div>
+          <div class="stat-card card"><div class="lbl">Absent Today</div><div class="val" style="color:var(--red);">94</div></div>
+          <div class="stat-card card"><div class="lbl">Late</div><div class="val" style="color:var(--amber);">24</div></div>
+          <div class="stat-card card"><div class="lbl">Attendance %</div><div class="val">93.6%</div></div>
+        </div>
+        <div class="card panel-block">
+          <div class="toolbar">
+            <div class="toolbar-left"><select class="select-sm" id="att-class-select" onchange="renderAttendanceGrid()"><option value="">Select Class</option></select><input type="date" class="select-sm" value="2026-08-18"></div>
+            <div class="toolbar-left"><button class="btn btn-ghost btn-sm" onclick="markAll('P')">Mark All Present</button><button class="btn btn-primary btn-sm" onclick="toast('Attendance saved for the selected class')">💾 Save Attendance</button></div>
+          </div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Roll No</th><th>Student</th><th>Present</th><th>Absent</th><th>Late</th><th>Half Day</th><th>Leave</th></tr></thead>
+          <tbody id="attendance-tbody"></tbody>
+          </table></div>
+        </div>
+        <div class="grid-2" style="margin-top:18px;">
+          <div class="card panel-block" style="margin-top:0;"><div class="block-head"><h3>Attendance Trend — This Month</h3></div><div class="chart-box"><canvas id="attendance-trend-chart"></canvas></div></div>
+          <div class="card panel-block" style="margin-top:0;"><div class="block-head"><h3>Class‑wise Attendance %</h3></div><div class="chart-box"><canvas id="attendance-class-chart"></canvas></div></div>
+        </div>
+      </div>
+
+      <!-- FEES -->
+      <div class="panel" id="panel-fees" data-title="Fees Management" data-sub="2026‑27 academic year fee collection">
+        <div class="grid-4">
+          <div class="stat-card card"><div class="lbl">Total Fees (Annual)</div><div class="val">₹3.42Cr</div></div>
+          <div class="stat-card card"><div class="lbl">Collected</div><div class="val" style="color:var(--green-600);">₹2.61Cr</div></div>
+          <div class="stat-card card"><div class="lbl">Pending</div><div class="val" style="color:var(--amber);">₹68.4L</div></div>
+          <div class="stat-card card"><div class="lbl">Overdue</div><div class="val" style="color:var(--red);">₹12.6L</div></div>
+        </div>
+        <div class="grid-2" style="margin-top:18px;">
+          <div class="card panel-block" style="margin-top:0;"><div class="block-head"><h3>Monthly Fee Collection</h3></div><div class="chart-box"><canvas id="fees-collection-chart"></canvas></div></div>
+          <div class="card panel-block" style="margin-top:0;"><div class="block-head"><h3>Collected vs Pending</h3></div><div class="chart-box"><canvas id="fees-pie-chart"></canvas></div></div>
+        </div>
+        <div class="card panel-block">
+          <div class="toolbar">
+            <div class="toolbar-left"><div class="search-box">🔍<input placeholder="Search student…" id="fees-search" oninput="renderFees()"></div><select class="select-sm" id="fees-status-filter" onchange="renderFees()"><option value="">All Status</option><option>Paid</option><option>Pending</option><option>Overdue</option><option>Partial</option></select></div>
+            <div class="toolbar-left"><button class="btn btn-ghost btn-sm" onclick="exportTableToExcel('fees-table','GEI_Fee_Collection')">⭳ Export Excel</button><button class="btn btn-primary btn-sm" onclick="openModal('modal-collect-fee')">+ Collect Fee</button></div>
+          </div>
+          <div class="table-wrap"><table class="data-table" id="fees-table"><thead><tr><th>Student</th><th>Class</th><th>Fee Type</th><th>Amount Due</th><th>Due Date</th><th>Status</th><th></th></tr></thead>
+          <tbody id="fees-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- EXAMS -->
+      <div class="panel" id="panel-exams" data-title="Examination Management" data-sub="Mid Term Examinations — August 2026">
+        <div class="grid-4">
+          <div class="stat-card card"><div class="lbl">Ongoing Exams</div><div class="val">1</div></div>
+          <div class="stat-card card"><div class="lbl">Pass Percentage</div><div class="val">96.2%</div></div>
+          <div class="stat-card card"><div class="lbl">Avg. Score</div><div class="val">78.4%</div></div>
+          <div class="stat-card card"><div class="lbl">Toppers Above 90%</div><div class="val">214</div></div>
+        </div>
+        <div class="card panel-block">
+          <div class="toolbar"><div class="toolbar-left"><span class="badge badge-blue">Unit Test</span><span class="badge badge-green">Mid Term</span><span class="badge badge-gray">Pre‑Final</span><span class="badge badge-gray">Final Exam</span></div><button class="btn btn-primary btn-sm" onclick="openModal('modal-create-exam')">+ Create Exam</button></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Exam</th><th>Class</th><th>Subject</th><th>Date</th><th>Max Marks</th><th>Status</th><th></th></tr></thead>
+          <tbody id="exams-tbody"></tbody>
+          </table></div>
+        </div>
+        <div class="card panel-block">
+          <div class="block-head"><h3>Class 10‑A — Mid Term Performance</h3><div class="sub">Auto‑calculated total, percentage, grade &amp; rank</div></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Rank</th><th>Student</th><th>Total (500)</th><th>%</th><th>Grade</th><th></th></tr></thead>
+          <tbody id="results-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- HOMEWORK -->
+      <div class="panel" id="panel-homework" data-title="Homework &amp; Assignments" data-sub="Track submissions across every class">
+        <div class="card panel-block">
+          <div class="toolbar"><div class="toolbar-left"><select class="select-sm"><option>All Classes</option></select><select class="select-sm"><option>All Subjects</option></select></div><button class="btn btn-primary btn-sm" onclick="openModal('modal-add-homework')">+ Create Homework</button></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Title</th><th>Class</th><th>Subject</th><th>Assigned By</th><th>Due Date</th><th>Submissions</th><th>Status</th></tr></thead>
+          <tbody id="homework-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- TIMETABLE -->
+      <div class="panel" id="panel-timetable" data-title="Timetable Management" data-sub="Class 10‑A · Weekly schedule">
+        <div class="card panel-block">
+          <div class="toolbar"><div class="toolbar-left"><select class="select-sm" id="tt-view-select"><option>Class Timetable — 10‑A</option><option>Teacher Timetable — M. Solanki</option><option>Room Timetable — Room 204</option></select></div><span class="badge badge-gray">Click a period to reassign</span></div>
+          <div class="tt-grid" id="timetable-grid"></div>
+        </div>
+      </div>
+
+      <!-- PTM -->
+      <div class="panel" id="panel-ptm" data-title="Parent Teacher Meetings" data-sub="Book and track PTM slots">
+        <div class="grid-2">
+          <div class="card panel-block" style="margin-top:0;">
+            <div class="block-head"><h3>Upcoming PTM</h3><div class="sub">29 Aug 2026 · All Classes</div></div>
+            <div class="list-row"><div class="av">9A</div><div><b>Class 9‑A</b><span>18 slots · 14 booked</span></div><span class="badge badge-green r">On Track</span></div>
+            <div class="list-row"><div class="av">10A</div><div><b>Class 10‑A</b><span>16 slots · 16 booked</span></div><span class="badge badge-green r">Full</span></div>
+            <div class="list-row"><div class="av">6B</div><div><b>Class 6‑B</b><span>20 slots · 9 booked</span></div><span class="badge badge-amber r">Low Bookings</span></div>
+          </div>
+          <div class="card panel-block" style="margin-top:0;">
+            <div class="block-head"><h3>Create PTM Event</h3></div>
+            <div class="field"><label>Select Class</label><select><option>Class 10‑A</option><option>Class 9‑A</option><option>All Classes</option></select></div>
+            <div class="field-row"><div class="field"><label>Date</label><input type="date" value="2026-08-29"></div><div class="field"><label>Slot Duration</label><select><option>10 min</option><option>15 min</option><option>20 min</option></select></div></div>
+            <button class="btn btn-primary btn-block" onclick="toast('PTM event created and parents notified')">Create &amp; Notify Parents</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMMUNICATION -->
+      <div class="panel" id="panel-communication" data-title="Communication Center" data-sub="Notices, circulars &amp; alerts">
+        <div class="grid-2">
+          <div class="card panel-block" style="margin-top:0;">
+            <div class="block-head"><h3>New Announcement</h3></div>
+            <div class="field"><label>Title</label><input type="text" placeholder="e.g. Half‑day on Friday"></div>
+            <div class="field"><label>Message</label><textarea rows="4" placeholder="Write your announcement…"></textarea></div>
+            <div class="field"><label>Audience</label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <span class="badge badge-green">All Students</span><span class="badge badge-gray">Parents</span><span class="badge badge-gray">Teachers</span><span class="badge badge-gray">Staff</span><span class="badge badge-gray">Specific Class</span>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-block" onclick="toast('Announcement sent to selected audience')">📣 Send Announcement</button>
+          </div>
+          <div class="card panel-block" style="margin-top:0;">
+            <div class="block-head"><h3>Recent Notices</h3></div>
+            <div id="notices-admin-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIBRARY -->
+      <div class="panel" id="panel-library" data-title="Library Management" data-sub="12,140 books · 3 branches">
+        <div class="grid-4">
+          <div class="stat-card card"><div class="lbl">Total Books</div><div class="val">12,140</div></div>
+          <div class="stat-card card"><div class="lbl">Issued</div><div class="val">486</div></div>
+          <div class="stat-card card"><div class="lbl">Available</div><div class="val">11,654</div></div>
+          <div class="stat-card card"><div class="lbl">Overdue Returns</div><div class="val" style="color:var(--red);">27</div></div>
+        </div>
+        <div class="card panel-block">
+          <div class="toolbar"><div class="toolbar-left"><div class="search-box">🔍<input placeholder="Search by title, author, ISBN…"></div><select class="select-sm"><option>All Categories</option><option>Fiction</option><option>Science</option><option>Reference</option><option>Textbook</option></select></div><button class="btn btn-primary btn-sm" onclick="toast('Book issued successfully')">+ Issue Book</button></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Book</th><th>Author</th><th>ISBN</th><th>Category</th><th>Qty</th><th>Available</th><th>Status</th></tr></thead>
+          <tbody id="library-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- TRANSPORT -->
+      <div class="panel" id="panel-transport" data-title="Transport Management" data-sub="12 buses · 12 routes covering Modasa &amp; Khalikpur">
+        <div class="grid-4">
+          <div class="stat-card card"><div class="lbl">Active Buses</div><div class="val">12 / 12</div></div>
+          <div class="stat-card card"><div class="lbl">Students on Transport</div><div class="val">742</div></div>
+          <div class="stat-card card"><div class="lbl">Routes</div><div class="val">12</div></div>
+          <div class="stat-card card"><div class="lbl">GPS Enabled</div><div class="val">Architecture Ready</div></div>
+        </div>
+        <div class="card panel-block">
+          <div class="toolbar"><div class="toolbar-left"><span class="badge badge-blue">GPS integration ready — connect a live provider to enable real‑time tracking</span></div><button class="btn btn-primary btn-sm" onclick="toast('New bus route added')">+ Add Route</button></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Bus No.</th><th>Route</th><th>Driver</th><th>Contact</th><th>Vehicle No.</th><th>Capacity</th><th>Students</th><th>Status</th></tr></thead>
+          <tbody id="transport-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- INVENTORY -->
+      <div class="panel" id="panel-inventory" data-title="Inventory Management" data-sub="School assets across all departments">
+        <div class="card panel-block">
+          <div class="toolbar"><div class="toolbar-left"><select class="select-sm"><option>All Categories</option><option>Computers</option><option>Furniture</option><option>Lab Equipment</option><option>Sports</option><option>Electronics</option></select></div><button class="btn btn-primary btn-sm" onclick="toast('Asset recorded')">+ Add Asset</button></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Asset</th><th>Category</th><th>Quantity</th><th>Location</th><th>Condition</th><th>Last Maintenance</th></tr></thead>
+          <tbody id="inventory-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- EXPENSES -->
+      <div class="panel" id="panel-expenses" data-title="Expense Management" data-sub="August 2026 · Income vs Expense">
+        <div class="grid-4">
+          <div class="stat-card card"><div class="lbl">Monthly Income</div><div class="val" style="color:var(--green-600);">₹41.2L</div></div>
+          <div class="stat-card card"><div class="lbl">Monthly Expense</div><div class="val" style="color:var(--red);">₹29.8L</div></div>
+          <div class="stat-card card"><div class="lbl">Surplus</div><div class="val">₹11.4L</div></div>
+          <div class="stat-card card"><div class="lbl">Largest Category</div><div class="val" style="font-size:16px;">Salary (68%)</div></div>
+        </div>
+        <div class="grid-2" style="margin-top:18px;">
+          <div class="card panel-block" style="margin-top:0;"><div class="block-head"><h3>Income vs Expense — 12 Months</h3></div><div class="chart-box"><canvas id="expense-trend-chart"></canvas></div></div>
+          <div class="card panel-block" style="margin-top:0;"><div class="block-head"><h3>Expense Breakdown</h3></div><div class="chart-box"><canvas id="expense-pie-chart"></canvas></div></div>
+        </div>
+      </div>
+
+      <!-- LEAVE -->
+      <div class="panel" id="panel-leave" data-title="Leave Management" data-sub="Teacher &amp; staff leave requests">
+        <div class="card panel-block">
+          <div class="toolbar"><div class="toolbar-left"><select class="select-sm"><option>All Status</option><option>Pending</option><option>Approved</option><option>Rejected</option></select></div><button class="btn btn-primary btn-sm" onclick="openModal('modal-apply-leave')">+ Apply Leave</button></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Employee</th><th>Leave Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+          <tbody id="leave-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- DOCUMENTS -->
+      <div class="panel" id="panel-documents" data-title="Document Management" data-sub="Secure, role-based document storage">
+        <div class="card panel-block">
+          <div class="toolbar"><div class="toolbar-left"><select class="select-sm"><option>All Categories</option><option>Student Documents</option><option>Teacher Documents</option><option>Staff Documents</option><option>School Documents</option></select></div><button class="btn btn-primary btn-sm" onclick="toast('Document uploaded')">⬆ Upload Document</button></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Document</th><th>Category</th><th>Owner</th><th>Uploaded</th><th>Access</th><th></th></tr></thead>
+          <tbody id="documents-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- EVENTS -->
+      <div class="panel" id="panel-events" data-title="School Events &amp; Calendar" data-sub="Academic year 2026‑27 calendar">
+        <div class="card panel-block">
+          <div class="toolbar"><div class="toolbar-left"><span class="badge badge-blue">Calendar view</span></div><button class="btn btn-primary btn-sm" onclick="toast('Event created and published')">+ Add Event</button></div>
+          <div id="events-list"></div>
+        </div>
+      </div>
+
+      <!-- CERTIFICATES -->
+      <div class="panel" id="panel-certificates" data-title="Certificate Management" data-sub="Generate branded student certificates">
+        <div class="grid-3">
+          <div class="card panel-block" style="margin-top:0;"><h4>Bonafide Certificate</h4><p style="font-size:13px;color:var(--gray-600);margin-top:8px;">Confirms current enrollment for official use.</p><button class="btn btn-ghost btn-sm" style="margin-top:14px;" onclick="openCertPreview('Bonafide Certificate')">Generate</button></div>
+          <div class="card panel-block" style="margin-top:0;"><h4>Transfer Certificate</h4><p style="font-size:13px;color:var(--gray-600);margin-top:8px;">Issued on withdrawal, with academic record.</p><button class="btn btn-ghost btn-sm" style="margin-top:14px;" onclick="openCertPreview('Transfer Certificate')">Generate</button></div>
+          <div class="card panel-block" style="margin-top:0;"><h4>Character Certificate</h4><p style="font-size:13px;color:var(--gray-600);margin-top:8px;">Confirms conduct and discipline record.</p><button class="btn btn-ghost btn-sm" style="margin-top:14px;" onclick="openCertPreview('Character Certificate')">Generate</button></div>
+          <div class="card panel-block" style="margin-top:0;"><h4>Leaving Certificate</h4><p style="font-size:13px;color:var(--gray-600);margin-top:8px;">Formal school-leaving documentation.</p><button class="btn btn-ghost btn-sm" style="margin-top:14px;" onclick="openCertPreview('Leaving Certificate')">Generate</button></div>
+          <div class="card panel-block" style="margin-top:0;"><h4>Achievement Certificate</h4><p style="font-size:13px;color:var(--gray-600);margin-top:8px;">Recognises academic or co‑curricular merit.</p><button class="btn btn-ghost btn-sm" style="margin-top:14px;" onclick="openCertPreview('Achievement Certificate')">Generate</button></div>
+          <div class="card panel-block" style="margin-top:0;"><h4>Participation Certificate</h4><p style="font-size:13px;color:var(--gray-600);margin-top:8px;">For events, competitions and workshops.</p><button class="btn btn-ghost btn-sm" style="margin-top:14px;" onclick="openCertPreview('Participation Certificate')">Generate</button></div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="panel" id="panel-reports" data-title="Reports Center" data-sub="Every module, one place — filter, export, print">
+        <div class="grid-4" id="reports-grid"></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="panel" id="panel-settings" data-title="School Settings" data-sub="Branding, academic year &amp; system configuration">
+        <div class="grid-2">
+          <div class="card panel-block" style="margin-top:0;">
+            <div class="block-head"><h3>School Profile</h3></div>
+            <div class="field"><label>School Name</label><input type="text" value="Genius Educational Institute"></div>
+            <div class="field"><label>Address</label><textarea rows="2">F82C+M8P, SH 5, New Laxmi Nagar, Modasa, Khalikpur, Gujarat 383315</textarea></div>
+            <div class="field-row"><div class="field"><label>Phone</label><input type="text" value="+91 98765 43210"></div><div class="field"><label>Email</label><input type="text" value="admissions@geniuseducational.edu.in"></div></div>
+            <div class="field"><label>Academic Year</label><select><option>2026‑27</option><option>2025‑26</option></select></div>
+            <button class="btn btn-primary" onclick="toast('School settings saved')">Save Changes</button>
+          </div>
+          <div class="card panel-block" style="margin-top:0;">
+            <div class="block-head"><h3>Preferences</h3></div>
+            <div class="list-row"><span>Dark Mode</span><span class="r"><input type="checkbox" onclick="toggleTheme()" id="settings-dark-toggle"></span></div>
+            <div class="list-row"><span>Email Notifications</span><span class="r"><input type="checkbox" checked></span></div>
+            <div class="list-row"><span>SMS Fee Reminders</span><span class="r"><input type="checkbox" checked></span></div>
+            <div class="list-row"><span>WhatsApp Alerts</span><span class="r"><input type="checkbox"></span></div>
+            <div class="list-row"><span>Two‑Factor Authentication</span><span class="r"><input type="checkbox"></span></div>
+            <div class="list-row"><span>Auto Backup (Daily)</span><span class="r"><input type="checkbox" checked></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROLES & PERMISSIONS -->
+      <div class="panel" id="panel-roles" data-title="Roles &amp; Permissions" data-sub="10 system roles · custom roles supported">
+        <div class="card panel-block">
+          <div class="toolbar"><div class="toolbar-left"><span class="badge badge-gray">Super Admin has all permissions by default</span></div><button class="btn btn-primary btn-sm" onclick="toast('Custom role created')">+ Create Custom Role</button></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Role</th><th>View</th><th>Create</th><th>Edit</th><th>Delete</th><th>Approve</th><th>Export</th></tr></thead>
+          <tbody id="roles-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- AUDIT LOG -->
+      <div class="panel" id="panel-audit" data-title="Audit Log" data-sub="Every important system action, tracked">
+        <div class="card panel-block">
+          <div class="toolbar"><div class="toolbar-left"><div class="search-box">🔍<input placeholder="Search by user or action…"></div></div></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>User</th><th>Action</th><th>Date</th><th>Time</th><th>IP / Device</th></tr></thead>
+          <tbody id="audit-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODALS ===================== -->
+<div class="modal-overlay" id="modal-add-student" onclick="closeModalBg(event,'modal-add-student')">
+  <div class="modal-box wide">
+    <div class="modal-head"><h3>Add New Student</h3><button class="modal-close" onclick="closeModal('modal-add-student')">✕</button></div>
+    <div class="modal-body">
+      <div class="field-row"><div class="field"><label>Student Name</label><input type="text" placeholder="Full name"></div><div class="field"><label>Date of Birth</label><input type="date"></div></div>
+      <div class="field-row"><div class="field"><label>Gender</label><select><option>Male</option><option>Female</option><option>Other</option></select></div><div class="field"><label>Blood Group</label><select><option>A+</option><option>B+</option><option>O+</option><option>AB+</option></select></div></div>
+      <div class="field-row"><div class="field"><label>Class</label><select id="add-student-class"></select></div><div class="field"><label>Section</label><select><option>A</option><option>B</option><option>C</option></select></div></div>
+      <div class="field-row"><div class="field"><label>Father's Name</label><input type="text"></div><div class="field"><label>Father's Mobile</label><input type="tel"></div></div>
+      <div class="field-row"><div class="field"><label>Mother's Name</label><input type="text"></div><div class="field"><label>Mother's Mobile</label><input type="tel"></div></div>
+      <div class="field"><label>Address</label><textarea rows="2"></textarea></div>
+      <div class="field-row"><div class="field"><label>Previous School</label><input type="text"></div><div class="field"><label>Admission Date</label><input type="date" value="2026-08-18"></div></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('modal-add-student')">Cancel</button><button class="btn btn-primary" onclick="addStudentDemo()">Save Student</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-teacher" onclick="closeModalBg(event,'modal-add-teacher')">
+  <div class="modal-box wide">
+    <div class="modal-head"><h3>Add New Teacher</h3><button class="modal-close" onclick="closeModal('modal-add-teacher')">✕</button></div>
+    <div class="modal-body">
+      <div class="field-row"><div class="field"><label>Teacher Name</label><input type="text"></div><div class="field"><label>Designation</label><input type="text" placeholder="e.g. PGT Mathematics"></div></div>
+      <div class="field-row"><div class="field"><label>Department</label><select><option>Mathematics</option><option>Science</option><option>English</option><option>Social Studies</option><option>Computer Science</option><option>Physical Education</option></select></div><div class="field"><label>Qualification</label><input type="text" placeholder="e.g. M.Sc, B.Ed"></div></div>
+      <div class="field-row"><div class="field"><label>Mobile</label><input type="tel"></div><div class="field"><label>Email</label><input type="email"></div></div>
+      <div class="field-row"><div class="field"><label>Joining Date</label><input type="date"></div><div class="field"><label>Experience (years)</label><input type="number" min="0"></div></div>
+      <div class="field"><label>Classes Assigned</label><input type="text" placeholder="e.g. 9‑A, 10‑B"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('modal-add-teacher')">Cancel</button><button class="btn btn-primary" onclick="closeModal('modal-add-teacher');toast('Teacher added successfully')">Save Teacher</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-collect-fee" onclick="closeModalBg(event,'modal-collect-fee')">
+  <div class="modal-box">
+    <div class="modal-head"><h3>Collect Fee</h3><button class="modal-close" onclick="closeModal('modal-collect-fee')">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Student</label><select id="collect-fee-student"></select></div>
+      <div class="field-row"><div class="field"><label>Fee Type</label><select><option>Tuition Fee</option><option>Transport Fee</option><option>Exam Fee</option><option>Library Fee</option><option>Annual Fee</option></select></div><div class="field"><label>Amount</label><input type="number" placeholder="₹"></div></div>
+      <div class="field-row"><div class="field"><label>Payment Method</label><select><option>Cash</option><option>UPI</option><option>Card</option><option>Bank Transfer</option><option>Cheque</option></select></div><div class="field"><label>Payment Date</label><input type="date" value="2026-08-18"></div></div>
+      <div class="field"><label>Remarks</label><input type="text" placeholder="Optional"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('modal-collect-fee')">Cancel</button><button class="btn btn-primary" onclick="closeModal('modal-collect-fee');toast('Payment recorded — receipt #GEI-2026-'+Math.floor(Math.random()*9000+1000)+' generated')">💾 Record Payment &amp; Generate Receipt</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-create-exam" onclick="closeModalBg(event,'modal-create-exam')">
+  <div class="modal-box">
+    <div class="modal-head"><h3>Create Exam</h3><button class="modal-close" onclick="closeModal('modal-create-exam')">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Exam Name</label><input type="text" placeholder="e.g. Pre‑Final Examination"></div>
+      <div class="field-row"><div class="field"><label>Exam Type</label><select><option>Unit Test</option><option>Monthly Test</option><option>Mid Term</option><option>Pre Final</option><option>Final Exam</option><option>Practical</option></select></div><div class="field"><label>Class</label><select id="create-exam-class"></select></div></div>
+      <div class="field-row"><div class="field"><label>Start Date</label><input type="date"></div><div class="field"><label>Max Marks</label><input type="number" value="100"></div></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('modal-create-exam')">Cancel</button><button class="btn btn-primary" onclick="closeModal('modal-create-exam');toast('Exam created and timetable published')">Create Exam</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-homework" onclick="closeModalBg(event,'modal-add-homework')">
+  <div class="modal-box">
+    <div class="modal-head"><h3>Create Homework</h3><button class="modal-close" onclick="closeModal('modal-add-homework')">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Title</label><input type="text" placeholder="e.g. Chapter 5 — Problem Set"></div>
+      <div class="field-row"><div class="field"><label>Class</label><select id="add-homework-class"></select></div><div class="field"><label>Subject</label><input type="text" placeholder="e.g. Mathematics"></div></div>
+      <div class="field"><label>Instructions</label><textarea rows="3"></textarea></div>
+      <div class="field-row"><div class="field"><label>Due Date</label><input type="date"></div><div class="field"><label>Attachment</label><input type="file"></div></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('modal-add-homework')">Cancel</button><button class="btn btn-primary" onclick="closeModal('modal-add-homework');toast('Homework assigned to class')">Assign Homework</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-apply-leave" onclick="closeModalBg(event,'modal-apply-leave')">
+  <div class="modal-box">
+    <div class="modal-head"><h3>Apply for Leave</h3><button class="modal-close" onclick="closeModal('modal-apply-leave')">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Leave Type</label><select><option>Sick Leave</option><option>Casual Leave</option><option>Earned Leave</option><option>Maternity/Paternity</option></select></div>
+      <div class="field-row"><div class="field"><label>From</label><input type="date"></div><div class="field"><label>To</label><input type="date"></div></div>
+      <div class="field"><label>Reason</label><textarea rows="3"></textarea></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('modal-apply-leave')">Cancel</button><button class="btn btn-primary" onclick="closeModal('modal-apply-leave');toast('Leave request submitted for approval')">Submit Request</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-cert-preview" onclick="closeModalBg(event,'modal-cert-preview')">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="cert-title">Certificate</h3><button class="modal-close" onclick="closeModal('modal-cert-preview')">✕</button></div>
+    <div class="modal-body">
+      <div id="print-area" style="border:1px solid var(--gray-300);border-radius:10px;padding:30px;text-align:center;background:var(--paper);">
+        <div class="brand-mark" style="margin:0 auto 14px;">GEI</div>
+        <h3 style="font-size:15px;letter-spacing:.05em;text-transform:uppercase;">Genius Educational Institute</h3>
+        <p style="font-size:11px;color:var(--gray-600);margin-top:4px;">F82C+M8P, SH 5, New Laxmi Nagar, Modasa, Khalikpur, Gujarat 383315</p>
+        <h2 id="cert-body-title" style="margin-top:22px;font-size:22px;">Bonafide Certificate</h2>
+        <p style="margin-top:18px;font-size:14px;line-height:1.8;color:var(--ink);">This is to certify that <b>Aarav Sharma</b>, son/daughter of <b>Mr. Vikram Sharma</b>, is a bonafide student of this institute, studying in <b>Class 10‑A</b> for the academic year <b>2026‑27</b>.</p>
+        <div style="display:flex;justify-content:space-between;margin-top:50px;font-size:12.5px;">
+          <span>Date: 18 Aug 2026</span><span>Principal's Signature</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('modal-cert-preview')">Close</button><button class="btn btn-primary" onclick="window.print()">🖨 Print Certificate</button></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+</body>
+</html>
